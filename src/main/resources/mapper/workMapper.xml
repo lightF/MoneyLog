@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.work.mapper.WorkMapper">
+    <insert id="insert">
+        INSERT INTO WORK
+        (LOGINID, PASSWORD)
+        VALUES
+        (#{loginId}, #{password})
+    </insert>
+    <update id="update">
+        UPDATE WORK
+        SET LOGINID = #{loginId},
+            PASSWORD = #{password}
+        WHERE ID = #{id}
+    </update>
+    <select id="detail" resultType="com.work.domain.Work">
+        SELECT ID, LOGINID AS "loginId"
+        FROM WORK
+        WHERE ID = #{id}
+    </select>
+    <delete id="delete" parameterType="int">
+        DELETE FROM WORK
+        WHERE ID = #{id}
+    </delete>
+
+    <select id="list" resultType="com.work.domain.Work">
+        SELECT * FROM WORK
+    </select>
+
+    <select id="joinlist" resultType="com.work.domain.Work">
+        SELECT W.ID,
+        W.LOGINID AS "loginId",
+        D.DEPT_NAME AS "deptName"
+        FROM WORK W
+        LEFT JOIN DEPARTMENT D
+        ON W.DEPT_ID = D.DEPT_ID
+    </select>
+    
+    <select id="innerlist" resultType="com.work.domain.Work">
+        SELECT
+        W.ID,
+        W.LOGINID AS "loginId",
+        D.DEPT_NAME AS "deptName"
+        FROM WORK W
+        INNER JOIN DEPARTMENT D
+        ON W.DEPT_ID = D.DEPT_ID
+    </select>
+
+    <select id="countByLoginId" resultType="int">
+        SELECT COUNT(*)
+        FROM WORK
+        WHERE LOGINID = #{loginId}
+    </select>
+
+
+
+</mapper>

@@ -1,0 +1,554 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>회원가입 | WORK MEMBER SYSTEM</title>
+    <style>
+        :root {
+            --navy: #243a61;
+            --navy-dark: #1b2f52;
+            --blue: #3d5ddf;
+            --blue-dark: #3051cf;
+            --ink: #1e314f;
+            --muted: #8293b3;
+            --line: #dce5f3;
+            --surface: #ffffff;
+            --bg: #f4f7fc;
+            --warning: #b93e4a;
+            --success: #247a57;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        html {
+            -webkit-text-size-adjust: 100%;
+        }
+
+        body {
+            margin: 0;
+            background: var(--bg);
+            color: var(--ink);
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Malgun Gothic", "Apple SD Gothic Neo", sans-serif;
+        }
+
+        a {
+            color: inherit;
+            text-decoration: none;
+        }
+
+        button, input {
+            font: inherit;
+        }
+
+        .site-header {
+            width: min(1170px, calc(100% - 92px));
+            min-height: 75px;
+            margin: 0 auto;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .brand {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .brand-mark {
+            height: 30px;
+            width: 30px;
+            border-radius: 9px;
+            background: var(--blue);
+            display: grid;
+            place-items: center;
+            font-size: 19px;
+            font-weight: 800;
+            color: #fff;
+            letter-spacing: -1px;
+        }
+
+        .brand-name {
+            font-weight: 800;
+            font-size: 16px;
+            letter-spacing: -0.5px;
+            color: #0e2343;
+        }
+
+        .brand-caption {
+            margin-left: 4px;
+            font-size: 10px;
+            color: #8a9cb9;
+            font-weight: 500;
+        }
+
+        .top-link {
+            font-size: 12px;
+            color: #304c86;
+            padding: 10px 0 10px 15px;
+        }
+
+        .top-link:hover {
+            color: var(--blue);
+        }
+
+        .page-wrap {
+            max-width: 1170px;
+            padding: 6px 46px 36px;
+            margin: 0 auto;
+        }
+
+        .main-card {
+            min-height: 654px;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            border-radius: 21px;
+            overflow: hidden;
+            background: var(--surface);
+            box-shadow: 0 18px 36px rgba(39, 67, 118, 0.055);
+            border: 1px solid #e5ecf7;
+        }
+
+        .intro {
+            background: var(--navy);
+            color: #fff;
+            min-width: 0;
+            padding: 62px 50px 48px;
+            position: relative;
+            isolation: isolate;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .intro::before, .intro::after {
+            content: "";
+            position: absolute;
+            z-index: -1;
+            border-radius: 50%;
+            pointer-events: none;
+        }
+
+        .intro::before {
+            width: 590px;
+            height: 590px;
+            top: -310px;
+            right: -390px;
+            border: 82px solid rgba(112, 143, 205, .10);
+        }
+
+        .intro::after {
+            width: 420px;
+            height: 420px;
+            left: -335px;
+            bottom: -270px;
+            border: 56px solid rgba(119, 149, 208, .08);
+        }
+
+        .eyebrow {
+            font-size: 11px;
+            letter-spacing: 2.1px;
+            font-weight: 700;
+            color: #a5c6ff;
+        }
+
+        .intro h1 {
+            font-size: clamp(30px, 3.35vw, 43px);
+            line-height: 1.3;
+            font-weight: 800;
+            letter-spacing: -1.8px;
+            margin: 24px 0 18px;
+        }
+
+        .intro-lead {
+            color: #e1eaff;
+            font-size: 14px;
+            line-height: 2.05;
+            margin: 0;
+        }
+
+        .intro-detail {
+            margin-top: 48px;
+        }
+
+        .intro-section-title {
+            font-size: 10px;
+            font-weight: 800;
+            color: #a5c6ff;
+            letter-spacing: 1.5px;
+            margin-bottom: 12px;
+        }
+
+        .feature {
+            min-height: 61px;
+            border: 1px solid rgba(174, 201, 247, .20);
+            border-radius: 13px;
+            margin-bottom: 11px;
+            display: flex;
+            align-items: center;
+            gap: 13px;
+            padding: 12px 17px;
+            color: #fff;
+            font-size: 12px;
+            font-weight: 600;
+            background: rgba(34, 55, 92, .13);
+        }
+
+        .feature-icon {
+            flex: 0 0 29px;
+            width: 29px;
+            height: 29px;
+            border-radius: 8px;
+            display: grid;
+            place-items: center;
+            background: rgba(172, 203, 255, .16);
+            color: #e8f0ff;
+            font-size: 16px;
+            font-weight: 700;
+        }
+
+        .intro-footer {
+            color: #9cb9eb;
+            letter-spacing: .35px;
+            font-size: 10px;
+            margin-top: auto;
+            padding-top: 26px;
+        }
+
+        .form-panel {
+            padding: 59px 52px 35px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            min-width: 0;
+        }
+
+        .form-inner {
+            width: 100%;
+            max-width: 430px;
+            margin: 0 auto;
+        }
+
+        .form-eyebrow {
+            font-size: 11px;
+            letter-spacing: 1.7px;
+            font-weight: 800;
+            color: var(--blue);
+        }
+
+        .form-title {
+            font-size: 31px;
+            font-weight: 800;
+            letter-spacing: -.8px;
+            color: #193052;
+            margin: 13px 0 9px;
+        }
+
+        .form-subtitle {
+            font-size: 13px;
+            color: #8195b6;
+            line-height: 1.7;
+            margin: 0 0 32px;
+        }
+
+        .form-field {
+            margin-bottom: 19px;
+        }
+
+        .field-label {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 12px;
+            font-weight: 800;
+            margin-bottom: 9px;
+            color: #152a4a;
+        }
+
+        .field-hint {
+            color: #9aa9c0;
+            font-size: 11px;
+            font-weight: 500;
+        }
+
+        .field-input {
+            display: block;
+            border: 1px solid #d9e2f2;
+            outline: none;
+            width: 100%;
+            height: 45px;
+            padding: 0 14px;
+            border-radius: 9px;
+            background: #fff;
+            color: #142948;
+            font-size: 13px;
+            transition: border-color .15s ease, box-shadow .15s ease;
+        }
+
+        .field-input::placeholder {
+            color: #b0bdd0;
+        }
+
+        .field-input:focus {
+            border-color: #5578e4;
+            box-shadow: 0 0 0 3px rgba(61, 93, 223, .10);
+        }
+
+        .password-wrap {
+            position: relative;
+        }
+
+        .password-wrap .field-input {
+            padding-right: 72px;
+            background: #f2f6ff;
+        }
+
+        .toggle-password {
+            position: absolute;
+            right: 11px;
+            top: 50%;
+            transform: translateY(-50%);
+            border: 0;
+            cursor: pointer;
+            background: transparent;
+            color: #7e97be;
+            padding: 8px 5px;
+            font-size: 11px;
+            font-weight: 700;
+        }
+
+        .field-help {
+            margin-top: 7px;
+            color: #8a9cb9;
+            font-size: 11px;
+            line-height: 1.5;
+        }
+
+        .notice {
+            padding: 10px 12px;
+            margin: 2px 0 15px;
+            border-radius: 8px;
+            font-size: 12px;
+            line-height: 1.6;
+        }
+
+        .notice:empty {
+            display: none;
+        }
+
+        .notice-error {
+            border: 1px solid #f2bdc2;
+            background: #fff1f2;
+            color: var(--warning);
+        }
+
+        .notice-success {
+            border: 1px solid #bde2ce;
+            background: #edfaf3;
+            color: var(--success);
+        }
+
+        .submit-btn {
+            background: var(--blue);
+            color: white;
+            width: 100%;
+            border: none;
+            cursor: pointer;
+            border-radius: 9px;
+            height: 47px;
+            font-size: 14px;
+            font-weight: 800;
+            margin-top: 9px;
+            box-shadow: 0 4px 7px rgba(61, 93, 223, .07);
+            transition: background .15s, transform .15s;
+        }
+
+        .submit-btn:hover {
+            background: var(--blue-dark);
+        }
+
+        .submit-btn:active {
+            transform: translateY(1px);
+        }
+
+        .form-footer {
+            border-top: 1px solid #e7edf7;
+            margin-top: 23px;
+            padding-top: 19px;
+            font-size: 12px;
+            color: #8da0bb;
+            text-align: center;
+        }
+
+        .form-footer a {
+            color: #315bd5;
+            font-weight: 800;
+        }
+
+        .tech-footer {
+            text-align: center;
+            margin-top: 28px;
+            color: #a2b2ce;
+            font-size: 10px;
+            letter-spacing: .1px;
+        }
+
+        .tech-footer span {
+            color: #4866dd;
+        }
+
+        @media (max-width: 810px) {
+            .site-header {
+                width: calc(100% - 36px);
+                min-height: 66px;
+            }
+
+            .page-wrap {
+                padding: 8px 18px 24px;
+            }
+
+            .main-card {
+                grid-template-columns: 1fr;
+            }
+
+            .intro {
+                padding: 33px 30px 28px;
+            }
+
+            .intro h1 {
+                font-size: 30px;
+                margin: 15px 0 10px;
+            }
+
+            .intro-lead {
+                font-size: 12px;
+            }
+
+            .intro-detail, .intro-footer {
+                display: none;
+            }
+
+            .form-panel {
+                padding: 35px 30px 40px;
+            }
+
+            .form-subtitle {
+                margin-bottom: 25px;
+            }
+        }
+
+        @media (max-width: 420px) {
+            .brand-caption {
+                display: none;
+            }
+
+            .page-wrap {
+                padding-inline: 12px;
+            }
+
+            .form-panel {
+                padding-inline: 23px;
+            }
+
+            .intro {
+                padding-inline: 23px;
+            }
+        }
+    </style>
+</head>
+<body>
+<header class="site-header">
+    <a class="brand" th:href="@{/login}" href="/login" aria-label="WORK 로그인 화면">
+        <span class="brand-mark">W</span>
+        <span class="brand-name">WORK</span>
+        <span class="brand-caption">MEMBER SYSTEM</span>
+    </a>
+    <a class="top-link" th:href="@{/login}" href="/login">로그인으로 돌아가기 →</a>
+</header>
+
+<main class="page-wrap">
+    <div class="main-card">
+        <section class="intro" aria-label="WORK 소개">
+            <div class="eyebrow">WORK PROJECT</div>
+            <h1>처음 뵙겠습니다.<br>함께 시작해요.</h1>
+            <p class="intro-lead">WORK의 새로운 멤버가 되어보세요.<br>계정을 만들면 모든 준비가 끝납니다.</p>
+
+            <div class="intro-detail">
+                <div class="intro-section-title">MEMBER EXPERIENCE</div>
+                <div class="feature"><span class="feature-icon">✓</span><span>아이디와 비밀번호 유효성 확인</span></div>
+                <div class="feature"><span class="feature-icon">✓</span><span>중복 계정 가입 방지</span></div>
+                <div class="feature"><span class="feature-icon">✓</span><span>부서 정보와 연결되는 회원 관리</span></div>
+            </div>
+
+            <div class="intro-footer">SPRING BOOT · THYMELEAF · MYBATIS</div>
+        </section>
+
+        <section class="form-panel" aria-labelledby="signup-title">
+            <div class="form-inner">
+                <div class="form-eyebrow">CREATE ACCOUNT</div>
+                <h2 class="form-title" id="signup-title">회원가입</h2>
+                <p class="form-subtitle">계정 정보를 입력하고 WORK의 멤버로 등록하세요.</p>
+
+                <!-- 서버에서 model.addAttribute("error", "오류 메시지")를 전달하면 표시됩니다. -->
+                <div class="notice notice-error" role="alert" th:if="${error != null}" th:text="${error}"></div>
+                <!-- 서버에서 model.addAttribute("success", "성공 메시지")를 전달하면 표시됩니다. -->
+                <div class="notice notice-success" role="status" th:if="${success != null}" th:text="${success}"></div>
+
+                <!-- 연습할 POST 주소: /practice/work/register
+                     name은 Java Controller에서 받을 필드와 반드시 같아야 합니다.
+                     novalidate: 브라우저 검증이 아니라 본인이 만든 Java Service 검증을 테스트하기 위한 설정 -->
+                <form id="signupForm" method="post" action="/practice/work/register"
+                      th:action="@{/practice/work/register}" novalidate>
+                    <div class="form-field">
+                        <label class="field-label" for="loginId">아이디 <span class="field-hint">LOGIN ID</span></label>
+                        <input class="field-input" id="loginId" name="loginId" type="text" placeholder="영문/숫자 5~20자"
+                               autocomplete="username" th:value="${loginId}" maxlength="100">
+                        <div class="field-help">중복된 아이디는 등록할 수 없습니다.</div>
+                    </div>
+
+                    <div class="form-field">
+                        <label class="field-label" for="password">비밀번호 <span class="field-hint">PASSWORD</span></label>
+                        <div class="password-wrap">
+                            <input class="field-input" id="password" name="password" type="password"
+                                   placeholder="8자 이상 입력" autocomplete="new-password">
+                            <button class="toggle-password" type="button" id="togglePassword" aria-label="비밀번호 표시">표시
+                            </button>
+                        </div>
+                        <div class="field-help">비밀번호 규칙 검사는 Java Service에서 구현합니다.</div>
+                    </div>
+
+                    <div class="form-field">
+                        <label class="field-label" for="deptId">부서 번호 <span
+                                class="field-hint">DEPARTMENT ID</span></label>
+                        <input class="field-input" id="deptId" name="deptId" type="number" step="1" placeholder="예: 1"
+                               th:value="${deptId}" inputmode="numeric">
+                        <div class="field-help">DEPARTMENT 테이블에 존재하는 부서 번호를 입력하세요.</div>
+                    </div>
+
+                    <button class="submit-btn" type="submit">회원가입</button>
+                </form>
+
+                <div class="form-footer">이미 계정이 있으신가요? <a th:href="@{/login}" href="/login">로그인</a></div>
+                <div class="tech-footer">WORK 백엔드 실습용 화면 · <span>Controller → Service → Mapper → DB</span></div>
+            </div>
+        </section>
+    </div>
+</main>
+
+<script>
+    // 화면 편의를 위한 비밀번호 표시/숨김만 구현했습니다.
+    // 회원가입 유효성·중복 검사·DB 저장은 Java에서 직접 구현하세요.
+    const passwordInput = document.getElementById('password');
+    const toggleButton = document.getElementById('togglePassword');
+    toggleButton.addEventListener('click', function () {
+        const showPassword = passwordInput.type === 'password';
+        passwordInput.type = showPassword ? 'text' : 'password';
+        toggleButton.textContent = showPassword ? '숨기기' : '표시';
+        toggleButton.setAttribute('aria-label', showPassword ? '비밀번호 숨기기' : '비밀번호 표시');
+    });
+</script>
+</body>
+</html>
