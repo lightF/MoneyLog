@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.work.mapper.WorkMapper">
+    <!-- Work 객체의 loginId/password를 WORK 테이블 컬럼에 매핑한다. -->
+    <insert id="insert">
+        INSERT INTO WORK
+        (LOGINID, PASSWORD)
+        VALUES
+        (#{loginId}, #{password})
+    </insert>
+
+    <!-- 회원가입 전에 같은 아이디가 있는지 확인한다. LOGINID에는 UNIQUE 제약조건도 권장한다. -->
+    <select id="countByLoginId" resultType="int">
+        SELECT COUNT(*)
+        FROM WORK
+        WHERE LOGINID = #{loginId}
+    </select>
+
+    <update id="update">
+        UPDATE WORK
+        SET LOGINID = #{loginId},
+        PASSWORD = #{password}
+        WHERE ID = #{id}
+    </update>
+    <select id="detail" resultType="com.work.domain.Work">
+        SELECT ID, LOGINID AS "loginId"
+        FROM WORK
+        WHERE ID = #{id}
+    </select>
+    <delete id="delete" parameterType="int">
+        DELETE FROM WORK
+        WHERE ID = #{id}
+    </delete>
+
+    <select id="list" resultType="com.work.domain.Work">
+        SELECT ID,
+        LOGINID AS "loginId"
+        FROM WORK
+    </select>
+
+    <select id="joinlist" resultType="com.work.domain.Work">
+        SELECT W.ID,
+        W.LOGINID AS "loginId",
+        D.DEPT_NAME AS "deptName"
+        FROM WORK W
+        LEFT JOIN DEPARTMENT D
+        ON W.DEPT_ID = D.DEPT_ID
+    </select>
+
+    <select id="innerlist" resultType="com.work.domain.Work">
+        SELECT
+        W.ID,
+        W.LOGINID AS "loginId",
+        D.DEPT_NAME AS "deptName"
+        FROM WORK W
+        INNER JOIN DEPARTMENT D
+        ON W.DEPT_ID = D.DEPT_ID
+    </select>
+    <select id="search" resultType="com.work.domain.Work">
+        SELECT *
+        FROM WORK W
+        WHERE LOGINID LIKE CONCAT ('%',#{loginId}, '%')
+    </select>
+
+</mapper>

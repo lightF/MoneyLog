@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>회원가입 · WORK</title>
+    <style>
+        :root {
+            --ink: #203048;
+            --muted: #718096;
+            --line: #e1e7ef;
+            --primary: #385bd9;
+            --shade: #f6f8fc;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            background: var(--shade);
+            color: var(--ink);
+            font-family: Pretendard, 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif;
+        }
+
+        .top {
+            display: flex;
+            align-items: center;
+            height: 76px;
+            max-width: 1140px;
+            margin: auto;
+            padding: 0 28px;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 19px;
+            font-weight: 850;
+            text-decoration: none;
+            color: var(--ink);
+            letter-spacing: -.7px;
+        }
+
+        .logo-mark {
+            display: grid;
+            place-items: center;
+            width: 32px;
+            height: 32px;
+            background: var(--primary);
+            color: white;
+            border-radius: 10px;
+            font-size: 20px;
+        }
+
+        .shell {
+            width: min(1080px, calc(100% - 40px));
+            min-height: 630px;
+            margin: 24px auto 56px;
+            background: #fff;
+            display: grid;
+            grid-template-columns:1fr 1fr;
+            overflow: hidden;
+            border: 1px solid #e8edf4;
+            border-radius: 22px;
+            box-shadow: 0 18px 48px rgba(29, 49, 87, .07);
+        }
+
+        .aside {
+            background: #24395f;
+            color: #fff;
+            padding: 68px 56px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .eyebrow {
+            font-size: 12px;
+            letter-spacing: 2.4px;
+            color: #a9c0fa;
+            font-weight: 800;
+        }
+
+        .aside h1 {
+            font-size: clamp(30px, 3.2vw, 44px);
+            line-height: 1.25;
+            letter-spacing: -1.8px;
+            margin: 25px 0 22px;
+        }
+
+        .aside p {
+            font-size: 15px;
+            line-height: 1.95;
+            color: #cad6ed;
+            margin: 0;
+        }
+
+        .feature {
+            display: flex;
+            align-items: center;
+            gap: 13px;
+            border: 1px solid rgba(255, 255, 255, .17);
+            border-radius: 14px;
+            padding: 16px 18px;
+            margin-top: 14px;
+            color: #d9e3f6;
+            font-size: 13px;
+        }
+
+        .feature-dot {
+            width: 28px;
+            height: 28px;
+            background: rgba(255, 255, 255, .11);
+            display: grid;
+            place-items: center;
+            border-radius: 8px;
+            font-size: 15px;
+            flex: 0 0 auto;
+        }
+
+        .aside .footnote {
+            font-size: 12px;
+            color: #91a7cc;
+            margin-top: 38px;
+        }
+
+        .content {
+            padding: 59px 58px 44px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .section-id {
+            color: var(--primary);
+            font-size: 12px;
+            font-weight: 850;
+            letter-spacing: 1.6px;
+            margin-bottom: 12px;
+        }
+
+        h2 {
+            margin: 0;
+            font-size: 30px;
+            letter-spacing: -1.1px;
+        }
+
+        .sub {
+            color: var(--muted);
+            line-height: 1.7;
+            margin: 10px 0 29px;
+            font-size: 14px;
+        }
+
+        label {
+            display: block;
+            font-size: 13px;
+            font-weight: 750;
+            margin: 18px 0 9px;
+        }
+
+        input {
+            width: 100%;
+            border: 1px solid var(--line);
+            height: 47px;
+            border-radius: 10px;
+            padding: 0 14px;
+            font-size: 14px;
+            outline: none;
+            background: #fff;
+            transition: border-color .2s, box-shadow .2s;
+        }
+
+        input:focus {
+            border-color: #5975e4;
+            box-shadow: 0 0 0 3px rgba(64, 96, 223, .1);
+        }
+
+        input::placeholder {
+            color: #adb7c7;
+        }
+
+        .hint {
+            color: #8b99aa;
+            font-size: 12px;
+            line-height: 1.5;
+            margin-top: 7px;
+        }
+
+        .notice {
+            font-size: 13px;
+            line-height: 1.55;
+            padding: 12px 14px;
+            border-radius: 9px;
+            margin: 0 0 17px;
+        }
+
+        .error {
+            background: #fff2f1;
+            color: #b23b36;
+            border: 1px solid #ffd9d5;
+        }
+
+        .success {
+            background: #eaf8f1;
+            color: #216b4c;
+            border: 1px solid #c8ead8;
+        }
+
+        button {
+            width: 100%;
+            margin-top: 28px;
+            height: 50px;
+            border: 0;
+            border-radius: 10px;
+            background: var(--primary);
+            color: #fff;
+            font-weight: 800;
+            cursor: pointer;
+            font-size: 15px;
+        }
+
+        button:hover {
+            background: #2949c2;
+        }
+
+        .bottom {
+            text-align: center;
+            color: #98a4b5;
+            margin: 22px 0 0;
+            font-size: 12px;
+        }
+
+        .bottom a {
+            color: #566fba;
+            text-decoration: none;
+        }
+
+        @media (max-width: 760px) {
+            .top {
+                height: 64px;
+            }
+
+            .shell {
+                display: block;
+                margin-top: 8px;
+            }
+
+            .aside {
+                padding: 32px 28px;
+            }
+
+            .aside h1 {
+                font-size: 25px;
+                margin: 10px 0;
+            }
+
+            .aside p {
+                font-size: 13px;
+            }
+
+            .features, .aside .footnote {
+                display: none;
+            }
+
+            .content {
+                padding: 36px 30px 42px;
+            }
+
+            h2 {
+                font-size: 27px;
+            }
+        }
+    </style>
+</head>
+<body>
+<header class="top"><a class="logo" href="/signup"><span class="logo-mark">W</span> WORK <span
+        style="font-size:12px;font-weight:600;color:#91a0b6;margin-left:7px">MEMBER SYSTEM</span></a></header>
+<main class="shell">
+    <section class="aside">
+        <div>
+            <div class="eyebrow">WORK PROJECT</div>
+            <h1>새로운 시작을<br>함께해요.</h1>
+            <p>회원가입 요청부터 입력 검증과 데이터 저장까지,<br>Java 백엔드 로직으로 처리합니다.</p>
+        </div>
+        <div class="features">
+            <div class="feature"><span class="feature-dot">✓</span><span>아이디 및 비밀번호 입력 조건 검사</span></div>
+            <div class="feature"><span class="feature-dot">✓</span><span>데이터베이스에서 중복 아이디 확인</span></div>
+            <div class="feature"><span class="feature-dot">✓</span><span>비밀번호 해시 처리 후 안전하게 저장</span></div>
+            <p class="footnote">SPRING BOOT · THYMELEAF · MYBATIS</p>
+        </div>
+    </section>
+    <section class="content">
+        <div class="section-id">SIGN UP</div>
+        <h2>회원가입</h2>
+        <p class="sub">계정을 만들기 위해 아래 정보를 입력해 주세요.</p>
+
+        <div class="notice error" role="alert" th:if="${error != null}" th:text="${error}">입력 내용을 확인해 주세요.</div>
+        <div class="notice success" role="status" th:if="${success != null}" th:text="${success}">회원가입이 완료되었습니다.</div>
+
+        <!-- th:object와 th:field가 입력값을 SignupForm 객체에 자동으로 바인딩한다. -->
+        <form th:action="@{/signup}" th:object="${form}" action="/signup" method="post">
+            <label for="loginId">아이디</label>
+            <input id="loginId" name="loginId" type="text" th:field="*{loginId}" autocomplete="username" minlength="5"
+                   maxlength="20" pattern="[A-Za-z0-9_]{5,20}" title="영문, 숫자, 밑줄(_) 5~20자로 입력해 주세요."
+                   placeholder="아이디를 입력해 주세요" required>
+            <div class="hint">영문·숫자·밑줄(_) 5~20자</div>
+
+            <label for="password">비밀번호</label>
+            <input id="password" name="password" type="password" th:field="*{password}" autocomplete="new-password"
+                   minlength="8"
+                   placeholder="8자 이상 입력해 주세요" required aria-describedby="passwordHint">
+            <div class="hint" id="passwordHint">8자 이상 입력해 주세요. 비밀번호는 암호화해 저장합니다.</div>
+
+            <label for="passwordConfirm">비밀번호 확인</label>
+            <input id="passwordConfirm" name="passwordConfirm" type="password" th:field="*{passwordConfirm}"
+                   autocomplete="new-password" minlength="8"
+                   placeholder="비밀번호를 다시 입력해 주세요" required>
+
+            <button type="submit">회원가입 완료</button>
+        </form>
+        <p class="bottom">WORK 백엔드 실습용 화면 · <a href="/swagger-ui.html">Swagger API 확인</a></p>
+    </section>
+</main>
+</body>
+</html>
