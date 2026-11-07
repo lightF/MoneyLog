@@ -1,0 +1,15 @@
+<!DOCTYPE html><html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('수입 관리')}"></head><body><div class="app-shell">
+<aside th:replace="~{fragments/layout :: sidebar('income')}"></aside><main class="main"><header th:replace="~{fragments/layout :: topbar('수입 관리')}"></header><div class="content">
+<div class="page-head"><div><h1>수입 관리</h1><p>급여와 부수입 등 들어온 돈을 기록합니다.</p></div><a class="button button-income" th:href="@{/incomes/new}">＋ 수입 등록</a></div>
+<div th:replace="~{fragments/layout :: messages}"></div>
+<form class="search-panel" method="get" th:action="@{/incomes}" th:object="${criteria}"><div class="search-row">
+    <div><label>시작일</label><input class="input" type="date" th:field="*{fromDate}"></div><div><label>종료일</label><input class="input" type="date" th:field="*{toDate}"></div>
+    <div><label>카테고리</label><select class="input" th:field="*{categoryId}"><option value="">전체</option><option th:each="c:${categories}" th:value="${c.id}" th:text="${c.name}"></option></select></div>
+    <div><label>내용</label><input class="input" th:field="*{keyword}" placeholder="내용 검색"></div><button class="button button-primary" type="submit">검색</button>
+</div></form>
+<div class="table-card"><table class="table"><thead><tr><th>날짜</th><th>카테고리</th><th>내용</th><th style="text-align:right">금액</th><th>관리</th></tr></thead><tbody>
+<tr th:each="item:${result.items}"><td th:text="${item.incomeDate}"></td><td><span class="badge badge-income" th:text="${item.categoryName}"></span></td><td th:text="${#strings.isEmpty(item.memo) ? '-' : item.memo}"></td><td class="amount income-text" th:text="|+₩${#numbers.formatDecimal(item.amount,0,'COMMA',0,'POINT')}|"></td><td><div class="actions"><a class="button button-outline button-small" th:href="@{/incomes/{id}/edit(id=${item.id})}">수정</a><form th:action="@{/incomes/{id}/delete(id=${item.id})}" method="post"><button class="button button-danger button-small" type="submit" data-confirm="이 수입 내역을 삭제할까요?">삭제</button></form></div></td></tr>
+<tr th:if="${#lists.isEmpty(result.items)}"><td class="empty" colspan="5">조건에 맞는 수입 내역이 없습니다.</td></tr></tbody></table>
+<div class="pagination"><a th:if="${!result.first}" th:href="@{/incomes(page=${result.page-1},size=${result.size},fromDate=${criteria.fromDate},toDate=${criteria.toDate},categoryId=${criteria.categoryId},keyword=${criteria.keyword})}">이전</a><span th:if="${result.first}" class="disabled">이전</span><span th:text="|${result.page} / ${result.totalPages}|"></span><a th:if="${!result.last}" th:href="@{/incomes(page=${result.page+1},size=${result.size},fromDate=${criteria.fromDate},toDate=${criteria.toDate},categoryId=${criteria.categoryId},keyword=${criteria.keyword})}">다음</a><span th:if="${result.last}" class="disabled">다음</span></div></div>
+</div></main></div><script th:src="@{/js/app.js}"></script></body></html>

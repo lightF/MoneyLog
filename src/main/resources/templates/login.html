@@ -1,121 +1,26 @@
 <!DOCTYPE html>
 <html lang="ko" xmlns:th="http://www.thymeleaf.org">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>로그인 · WORK</title>
-    <style>
-        :root{--ink:#203048;--muted:#718096;--line:#e1e7ef;--primary:#385bd9;--shade:#f6f8fc}
-        *{box-sizing:border-box}
-        body{margin:0;min-height:100vh;background:var(--shade);color:var(--ink);font-family:Pretendard,'Apple SD Gothic Neo','Malgun Gothic',system-ui,sans-serif}
-        .top{display:flex;align-items:center;justify-content:space-between;height:76px;max-width:1140px;margin:auto;padding:0 28px}
-        .logo{display:flex;align-items:center;gap:10px;font-size:19px;font-weight:850;text-decoration:none;color:var(--ink);letter-spacing:-.7px}
-        .logo-mark{display:grid;place-items:center;width:32px;height:32px;background:var(--primary);color:white;border-radius:10px;font-size:20px}
-        .top-link{color:#637597;text-decoration:none;font-size:13px;font-weight:650}
-        .top-link:hover{color:var(--primary)}
-        .shell{width:min(1080px,calc(100% - 40px));min-height:630px;margin:24px auto 56px;background:#fff;display:grid;grid-template-columns:1fr 1fr;overflow:hidden;border:1px solid #e8edf4;border-radius:22px;box-shadow:0 18px 48px rgba(29,49,87,.07)}
-        .aside{position:relative;isolation:isolate;overflow:hidden;background:#24395f;color:#fff;padding:68px 56px;display:flex;flex-direction:column;justify-content:space-between}
-        .aside:before,.aside:after{content:"";position:absolute;border-radius:50%;z-index:-1;pointer-events:none}
-        .aside:before{width:470px;height:470px;right:-300px;top:-230px;border:90px solid rgba(147,179,247,.07)}
-        .aside:after{width:360px;height:360px;left:-245px;bottom:-195px;border:62px solid rgba(147,179,247,.06)}
-        .eyebrow{font-size:12px;letter-spacing:2.4px;color:#a9c0fa;font-weight:800}
-        .aside h1{font-size:clamp(30px,3.2vw,44px);line-height:1.25;letter-spacing:-1.8px;margin:25px 0 22px}
-        .aside p{font-size:15px;line-height:1.95;color:#cad6ed;margin:0}
-        .showcase{padding-top:35px}
-        .showcase-label{font-size:11px;letter-spacing:1.5px;font-weight:800;color:#a9c0fa;margin-bottom:14px}
-        .feature{display:flex;align-items:center;gap:14px;border:1px solid rgba(255,255,255,.17);border-radius:14px;padding:16px 18px;margin-top:12px;color:#d9e3f6;font-size:13px;line-height:1.55}
-        .feature-dot{width:30px;height:30px;background:rgba(255,255,255,.11);display:grid;place-items:center;border-radius:9px;font-size:15px;flex:0 0 auto}
-        .footnote{font-size:12px!important;color:#91a7cc!important;margin-top:34px!important;letter-spacing:.4px}
-        .content{padding:62px 58px 50px;display:flex;flex-direction:column;justify-content:center}
-        .section-id{color:var(--primary);font-size:12px;font-weight:850;letter-spacing:1.6px;margin-bottom:12px}
-        h2{margin:0;font-size:32px;letter-spacing:-1.1px}
-        .sub{color:var(--muted);line-height:1.8;margin:10px 0 33px;font-size:14px}
-        label{display:block;font-size:13px;font-weight:750;margin:19px 0 9px}
-        input{width:100%;border:1px solid var(--line);height:49px;border-radius:10px;padding:0 14px;font-size:14px;outline:none;background:#fff;transition:border-color .2s,box-shadow .2s}
-        input:focus{border-color:#5975e4;box-shadow:0 0 0 3px rgba(64,96,223,.1)}
-        input::placeholder{color:#adb7c7}
-        .field-wrap{position:relative}
-        .field-wrap input{padding-right:72px}
-        .show-password{position:absolute;right:7px;top:7px;height:35px;min-width:54px;border:0;background:transparent;color:#7f90ac;cursor:pointer;border-radius:7px;font-size:12px;font-weight:750}
-        .show-password:hover,.show-password:focus-visible{background:#f0f3fa;color:var(--primary)}
-        .notice{font-size:13px;line-height:1.55;padding:12px 14px;border-radius:9px;margin-bottom:17px}
-        .error{background:#fff2f1;color:#b23b36;border:1px solid #ffd9d5}
-        .success{background:#eaf8f1;color:#216b4c;border:1px solid #c8ead8}
-        .submit{display:block;width:100%;margin-top:31px;height:51px;border:0;border-radius:10px;background:var(--primary);color:#fff;font-weight:800;cursor:pointer;font-size:15px;transition:background .2s,transform .2s}
-        .submit:hover{background:#2949c2}
-        .submit:active{transform:translateY(1px)}
-        .separator{height:1px;background:#edf0f6;margin:29px 0 21px}
-        .signup-note{text-align:center;color:#8795a9;font-size:13px;margin:0}
-        .signup-note a{color:var(--primary);font-weight:800;text-decoration:none;margin-left:5px}
-        .signup-note a:hover{text-decoration:underline}
-        .bottom{text-align:center;color:#98a4b5;margin:31px 0 0;font-size:12px}
-        .bottom a{color:#566fba;text-decoration:none}
-        @media(max-width:760px){.top{height:64px}.shell{display:block;margin-top:8px;min-height:0}.aside{padding:32px 28px}.aside h1{font-size:26px;margin:10px 0}.aside p{font-size:13px}.showcase,.footnote{display:none}.content{padding:37px 30px 43px}h2{font-size:28px}}
-        @media(max-width:410px){.shell{width:calc(100% - 24px)}.top{padding:0 18px}.content{padding:30px 22px 36px}.logo-note{display:none}}
-    </style>
-</head>
-<body>
-<header class="top">
-    <a class="logo" th:href="@{/signup}" href="/signup"><span class="logo-mark">W</span> WORK <span class="logo-note" style="font-size:12px;font-weight:600;color:#91a0b6;margin-left:7px">MEMBER SYSTEM</span></a>
-    <a class="top-link" th:href="@{/signup}" href="/signup">계정 만들기 →</a>
-</header>
-<main class="shell">
-    <section class="aside" aria-label="서비스 소개">
-        <div>
-            <div class="eyebrow">WORK PROJECT</div>
-            <h1>다시 만나서<br>반가워요.</h1>
-            <p>하나의 계정으로 더 간편하게.<br>WORK에서 이어서 시작해 보세요.</p>
-        </div>
-        <div class="showcase">
-            <div class="showcase-label">MEMBER EXPERIENCE</div>
-            <div class="feature"><span class="feature-dot" aria-hidden="true">✓</span><span>안전한 계정 인증과 관리</span></div>
-            <div class="feature"><span class="feature-dot" aria-hidden="true">✓</span><span>깔끔하고 간편한 로그인 경험</span></div>
-            <div class="feature"><span class="feature-dot" aria-hidden="true">✓</span><span>사용자 중심의 WORK 서비스</span></div>
-            <p class="footnote">SPRING BOOT · THYMELEAF · MYBATIS</p>
-        </div>
+<head th:replace="~{fragments/layout :: head('로그인')}"></head>
+<body class="auth-body">
+<main class="auth-shell">
+    <section class="auth-side">
+        <div><div class="brand"><span class="brand-mark">M</span><span>MoneyLog</span></div><h1>오늘의 기록이<br>내일의 여유로.</h1><p>월별 소비 흐름을 확인하고 계획적인 생활을 시작하세요.</p></div>
+        <p>PERSONAL HOUSEHOLD ACCOUNT SYSTEM</p>
     </section>
-    <section class="content">
-        <div class="section-id">SIGN IN</div>
-        <h2>로그인</h2>
-        <p class="sub">계정 정보를 입력하고 WORK에 로그인하세요.</p>
-
-        <!-- Controller에서 model.addAttribute("error", ...)를 전달하면 보입니다. -->
-        <div class="notice error" role="alert" th:if="${error != null}" th:text="${error}" style="display:none" th:style="${error != null} ? '' : 'display:none'">아이디 또는 비밀번호를 확인해 주세요.</div>
-        <div class="notice success" role="status" th:if="${message != null}" th:text="${message}" style="display:none" th:style="${message != null} ? '' : 'display:none'">안내 메시지</div>
-
-        <!-- 백엔드는 실습자가 구현: GET /login, POST /login -->
-        <form action="/login" th:action="@{/login}" method="post">
-            <label for="loginId">아이디</label>
-            <input id="loginId" name="loginId" type="text" autocomplete="username" maxlength="20"
-                   placeholder="아이디를 입력해 주세요" required autofocus>
-
-            <label for="password">비밀번호</label>
-            <div class="field-wrap">
-                <input id="password" name="password" type="password" autocomplete="current-password"
-                       placeholder="비밀번호를 입력해 주세요" required>
-                <button class="show-password" id="passwordToggle" type="button" aria-controls="password" aria-label="비밀번호 표시" aria-pressed="false">표시</button>
+    <section class="auth-main">
+        <h2>로그인</h2><p>계정 정보를 입력해 MoneyLog를 시작하세요.</p>
+        <div class="notice notice-success" th:if="${success}" th:text="${success}"></div>
+        <div class="notice notice-error" th:if="${error}" th:text="${error}"></div>
+        <form th:action="@{/login}" th:object="${form}" method="post">
+            <div class="notice notice-error" th:if="${#fields.hasGlobalErrors()}"><p th:each="e : ${#fields.globalErrors()}" th:text="${e}"></p></div>
+            <div class="form-grid">
+                <div class="form-group"><label for="loginId">아이디</label><input class="input" id="loginId" th:field="*{loginId}" autocomplete="username" autofocus><div class="field-error" th:errors="*{loginId}"></div></div>
+                <div class="form-group"><label for="password">비밀번호</label><input class="input" id="password" type="password" th:field="*{password}" autocomplete="current-password"><div class="field-error" th:errors="*{password}"></div></div>
             </div>
-
-            <button class="submit" type="submit">로그인</button>
+            <button class="button button-primary" style="width:100%;margin-top:22px" type="submit">로그인</button>
         </form>
-
-        <div class="separator"></div>
-        <p class="signup-note">아직 계정이 없으신가요?<a th:href="@{/signup}" href="/signup">회원가입</a></p>
-        <p class="bottom">WORK 백엔드 실습용 화면 · <a href="/swagger-ui.html">Swagger API 확인</a></p>
+        <div class="auth-link">처음 방문하셨나요? <a th:href="@{/signup}">회원가입</a></div>
     </section>
 </main>
-<script>
-    (function () {
-        const toggle = document.getElementById('passwordToggle');
-        const password = document.getElementById('password');
-        toggle.addEventListener('click', function () {
-            const show = password.type === 'password';
-            password.type = show ? 'text' : 'password';
-            toggle.textContent = show ? '숨김' : '표시';
-            toggle.setAttribute('aria-pressed', String(show));
-            toggle.setAttribute('aria-label', show ? '비밀번호 숨기기' : '비밀번호 표시');
-        });
-    }());
-</script>
 </body>
 </html>

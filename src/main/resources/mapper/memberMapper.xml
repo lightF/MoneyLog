@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.work.mapper.MemberMapper">
+    <!-- 검증과 BCrypt 암호화가 끝난 회원을 등록하고 생성 PK를 반환한다. -->
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id" keyColumn="MEMBER_ID">
+        INSERT INTO MEMBERS (LOGIN_ID, PASSWORD_HASH, MEMBER_NAME, EMAIL)
+        VALUES (#{loginId}, #{passwordHash}, #{name}, #{email})
+    </insert>
+
+    <!-- 회원가입 아이디 중복 검사용 SQL -->
+    <select id="countByLoginId" resultType="int">
+        SELECT COUNT(*) FROM MEMBERS WHERE LOGIN_ID = #{loginId}
+    </select>
+
+    <!-- 마이페이지 수정 시 자기 자신을 제외하고 이메일 중복을 확인한다. -->
+    <select id="countByEmail" resultType="int">
+        SELECT COUNT(*) FROM MEMBERS
+        WHERE LOWER(EMAIL) = LOWER(#{email})
+        <if test="excludeMemberId != null">AND MEMBER_ID != #{excludeMemberId}</if>
+    </select>
+
+    <!-- 로그인 시 BCrypt 비교를 위해 PASSWORD_HASH를 포함해서 조회한다. -->
+    <select id="findByLoginId" resultType="Member">
+        SELECT MEMBER_ID AS id, LOGIN_ID, PASSWORD_HASH, MEMBER_NAME AS name,
+               EMAIL, ACTIVE, CREATED_AT, UPDATED_AT
+        FROM MEMBERS
+        WHERE LOGIN_ID = #{loginId} AND ACTIVE = TRUE
+    </select>
+
+    <!-- 마이페이지 표시용 본인 조회 -->
+    <select id="findById" resultType="Member">
+        SELECT MEMBER_ID AS id, LOGIN_ID, MEMBER_NAME AS name, EMAIL,
+               ACTIVE, CREATED_AT, UPDATED_AT
+        FROM MEMBERS
+        WHERE MEMBER_ID = #{memberId} AND ACTIVE = TRUE
+    </select>
+
+    <!-- MEMBER_ID와 활성 상태를 확인해 로그인 회원의 이름과 이메일만 수정한다. -->
+    <update id="updateProfile">
+        UPDATE MEMBERS
+        SET MEMBER_NAME = #{name}, EMAIL = #{email}, UPDATED_AT = CURRENT_TIMESTAMP
+        WHERE MEMBER_ID = #{memberId} AND ACTIVE = TRUE
+    </update>
+
+    <!-- 평문이 아닌 BCrypt 해시를 로그인 회원 행에 저장한다. -->
+    <update id="updatePassword">
+        UPDATE MEMBERS
+        SET PASSWORD_HASH = #{passwordHash}, UPDATED_AT = CURRENT_TIMESTAMP
+        WHERE MEMBER_ID = #{memberId} AND ACTIVE = TRUE
+    </update>
+</mapper>

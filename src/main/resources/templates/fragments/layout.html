@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head th:fragment="head(title)">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:text="${title} + ' · MoneyLog'">MoneyLog</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}" href="/css/app.css">
+</head>
+<body>
+<aside class="sidebar" th:fragment="sidebar(active)">
+    <a class="brand" th:href="@{/dashboard}"><span class="brand-mark">M</span><span>MoneyLog<small>PERSONAL FINANCE</small></span></a>
+    <div class="nav-label">MENU</div>
+    <a class="nav-link" th:classappend="${active == 'dashboard'} ? ' active'" th:href="@{/dashboard}"><span class="nav-icon">⌂</span><span>대시보드</span></a>
+    <a class="nav-link" th:classappend="${active == 'income'} ? ' active'" th:href="@{/incomes}"><span class="nav-icon">＋</span><span>수입 관리</span></a>
+    <a class="nav-link" th:classappend="${active == 'expense'} ? ' active'" th:href="@{/expenses}"><span class="nav-icon">－</span><span>지출 관리</span></a>
+    <a class="nav-link" th:classappend="${active == 'category'} ? ' active'" th:href="@{/categories}"><span class="nav-icon">▦</span><span>카테고리</span></a>
+    <a class="nav-link" th:classappend="${active == 'budget'} ? ' active'" th:href="@{/budgets}"><span class="nav-icon">◎</span><span>월별 예산</span></a>
+    <a class="nav-link" th:classappend="${active == 'statistics'} ? ' active'" th:href="@{/statistics}"><span class="nav-icon">▥</span><span>월별 통계</span></a>
+    <a class="nav-link" th:classappend="${active == 'mypage'} ? ' active'" th:href="@{/mypage}"><span class="nav-icon">○</span><span>마이페이지</span></a>
+    <div class="sidebar-foot">
+        <div class="member-name"><span th:text="${session.loginMemberName}">회원</span>님</div>
+        <form th:action="@{/logout}" method="post"><button class="logout-button" type="submit">로그아웃</button></form>
+    </div>
+</aside>
+
+<header class="topbar" th:fragment="topbar(title)">
+    <div class="topbar-title" th:text="${title}">화면</div>
+    <div class="topbar-links"><a th:href="@{/swagger-ui.html}" target="_blank">Swagger</a><a th:href="@{/mypage}">내 정보</a></div>
+</header>
+
+<div th:fragment="messages">
+    <div class="notice notice-success" th:if="${success}" th:text="${success}"></div>
+    <div class="notice notice-error" th:if="${error}" th:text="${error}"></div>
+</div>
+</body>
+</html>

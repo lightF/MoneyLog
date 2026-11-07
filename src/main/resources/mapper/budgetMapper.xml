@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.work.mapper.BudgetMapper">
+    <!-- 회원 ID와 월의 1일을 조건으로 본인 예산만 조회한다. -->
+    <select id="findByMonth" resultType="MonthlyBudget">
+        SELECT BUDGET_ID AS id, MEMBER_ID, BUDGET_MONTH, AMOUNT, CREATED_AT, UPDATED_AT
+        FROM MONTHLY_BUDGETS
+        WHERE MEMBER_ID = #{memberId} AND BUDGET_MONTH = #{budgetMonth}
+    </select>
+
+    <!-- 검증이 끝난 양수 예산을 회원·월 기준으로 등록한다. -->
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id" keyColumn="BUDGET_ID">
+        INSERT INTO MONTHLY_BUDGETS (MEMBER_ID, BUDGET_MONTH, AMOUNT)
+        VALUES (#{memberId}, #{budgetMonth}, #{amount})
+    </insert>
+
+    <!-- 같은 회원/월의 예산만 수정한다. -->
+    <update id="update">
+        UPDATE MONTHLY_BUDGETS SET AMOUNT = #{amount}, UPDATED_AT = CURRENT_TIMESTAMP
+        WHERE BUDGET_ID = #{id} AND MEMBER_ID = #{memberId}
+    </update>
+</mapper>

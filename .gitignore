@@ -31,3 +31,14 @@ build/
 
 ### VS Code ###
 .vscode/
+
+### MoneyLog local secrets and runtime files ###
+.env
+.env.*
+!.env.example
+*.log
+logs/
+src/main/resources/application-local.properties
+src/main/resources/application-secret.properties
+*.pem
+*.key

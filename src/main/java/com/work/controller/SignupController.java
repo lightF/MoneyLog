@@ -1,47 +1,54 @@
 package com.work.controller;
 
-import com.work.Service.WorkService;
-import com.work.domain.SignupForm;
+import com.work.dto.SignupForm;
+import com.work.service.MemberService;
+import jakarta.validation.Valid;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
+import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestParam;
 
-@Controller // REST가 아닌 Thymeleaf HTML 화면을 반환
+@Controller
 public class SignupController {
 
-    private final WorkService workService;
+    private final MemberService memberService;
 
-    public SignupController(WorkService workService) {
-        this.workService = workService;
+    public SignupController(MemberService memberService) {
+        this.memberService = memberService;
     }
 
+    /**
+     * 회원가입 화면을 표시한다.
+     *
+     * @param created 회원가입 완료 후 리다이렉트됐는지 나타내는 선택값
+     * @param model Thymeleaf 화면에 폼 객체와 메시지를 전달하는 객체
+     * @return templates/signup.html을 의미하는 뷰 이름
+     */
     @GetMapping("/signup")
-    public String signupPage(@RequestParam(name = "created", required = false) String created,
-                             Model model) {
-        // th:object="${form}"으로 입력값을 연결할 빈 폼 객체를 화면에 전달한다.
-        model.addAttribute("form", new SignupForm());
-
-        // POST 처리 후 새로고침으로 회원이 중복 등록되지 않도록 Redirect 방식을 사용한다.
-        if (created != null) {
-            model.addAttribute("success", "회원가입이 완료되었습니다.");
-        }
+    public String signupPage(Model model) {
+        if (!model.containsAttribute("form")) model.addAttribute("form", new SignupForm());
         return "signup";
     }
 
+    /**
+     * 사용자가 제출한 회원가입 정보를 처리한다.
+     * 실제 입력 검증, 중복 확인, 비밀번호 암호화와 DB 저장은 MemberService에 위임한다.
+     * 실패 시 비밀번호는 화면으로 돌려보내지 않고 오류 메시지만 전달한다.
+     *
+     * @param form 아이디, 비밀번호, 비밀번호 확인값을 담은 화면 전용 DTO
+     * @param model 검증 오류를 회원가입 화면에 전달하는 객체
+     * @return 성공하면 중복 제출 방지를 위한 리다이렉트 URL, 실패하면 signup 뷰
+     */
     @PostMapping("/signup")
-    public String signup(@ModelAttribute("form") SignupForm form, Model model) {
+    public String signup(@Valid @ModelAttribute("form") SignupForm form, BindingResult bindingResult) {
+        if (bindingResult.hasErrors()) return "signup";
         try {
-            // 검증, 중복 확인, 암호화, DB 저장은 서비스 계층에서 한 번에 처리한다.
-            workService.signup(form.getLoginId(), form.getPassword(), form.getPasswordConfirm());
-            return "redirect:/signup?created=1";
+            memberService.signup(form);
+            return "redirect:/login?registered=1";
         } catch (IllegalArgumentException e) {
-            // 비밀번호를 다시 화면으로 전달하지 않는다.
-            form.setPassword(null);
-            form.setPasswordConfirm(null);
-            model.addAttribute("error", e.getMessage());
+            bindingResult.reject("signup.failed", e.getMessage());
             return "signup";
         }
     }

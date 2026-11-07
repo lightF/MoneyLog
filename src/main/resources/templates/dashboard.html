@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('대시보드')}"></head>
+<body><div class="app-shell">
+<aside th:replace="~{fragments/layout :: sidebar('dashboard')}"></aside>
+<main class="main"><header th:replace="~{fragments/layout :: topbar('대시보드')}"></header><div class="content">
+    <div class="page-head"><div><h1>이번 달 가계부</h1><p th:text="|${statistics.month} 수입과 지출 현황입니다.|"></p></div><div class="actions"><a class="button button-income" th:href="@{/incomes/new}">＋ 수입 등록</a><a class="button button-expense" th:href="@{/expenses/new}">－ 지출 등록</a></div></div>
+    <div th:replace="~{fragments/layout :: messages}"></div>
+    <section class="grid grid-4">
+        <article class="card"><div class="metric-label">월 수입</div><div class="metric-value income-text" th:text="|₩${#numbers.formatDecimal(statistics.summary.incomeTotal, 0, 'COMMA', 0, 'POINT')}|">₩0</div></article>
+        <article class="card"><div class="metric-label">월 지출</div><div class="metric-value expense-text" th:text="|₩${#numbers.formatDecimal(statistics.summary.expenseTotal, 0, 'COMMA', 0, 'POINT')}|">₩0</div></article>
+        <article class="card"><div class="metric-label">월 잔액</div><div class="metric-value" th:text="|₩${#numbers.formatDecimal(statistics.summary.balance, 0, 'COMMA', 0, 'POINT')}|">₩0</div></article>
+        <article class="card"><div class="metric-label">예산 사용률</div><div class="metric-value" th:text="${statistics.budget == null ? '미설정' : statistics.budgetUsagePercent + '%'}">미설정</div></article>
+    </section>
+    <section class="grid grid-2" style="margin-top:18px">
+        <article class="card"><h2>예산 현황</h2><div th:if="${statistics.budget != null}"><div class="progress"><div class="progress-bar" th:classappend="${statistics.overBudget} ? ' over'" th:style="|width:${statistics.budgetUsagePercent > 100 ? 100 : statistics.budgetUsagePercent}%|"></div></div><div class="progress-meta"><span th:text="|사용 ${statistics.budgetUsagePercent}%|"></span><span th:text="|예산 ₩${#numbers.formatDecimal(statistics.budget.amount, 0, 'COMMA', 0, 'POINT')}|"></span></div><p class="expense-text" th:if="${statistics.overBudget}">예산을 초과했습니다.</p></div><div class="muted" th:if="${statistics.budget == null}">아직 이번 달 예산이 없습니다. <a class="income-text" th:href="@{/budgets}">예산 설정하기</a></div></article>
+        <article class="card"><h2>빠른 메뉴</h2><div class="grid grid-2"><a class="button button-outline" th:href="@{/statistics}">월별 통계</a><a class="button button-outline" th:href="@{/categories}">카테고리 관리</a><a class="button button-outline" th:href="@{/budgets}">예산 관리</a><a class="button button-outline" th:href="@{/mypage}">회원 정보</a></div></article>
+    </section>
+    <section class="grid grid-2" style="margin-top:18px">
+        <article class="card"><h2>최근 수입</h2><div class="table-card"><table class="table"><tbody><tr th:each="item : ${recentIncomes}"><td th:text="${item.incomeDate}"></td><td><span class="badge badge-income" th:text="${item.categoryName}"></span></td><td class="amount income-text" th:text="|+₩${#numbers.formatDecimal(item.amount,0,'COMMA',0,'POINT')}|"></td></tr><tr th:if="${#lists.isEmpty(recentIncomes)}"><td class="empty">등록된 수입이 없습니다.</td></tr></tbody></table></div></article>
+        <article class="card"><h2>최근 지출</h2><div class="table-card"><table class="table"><tbody><tr th:each="item : ${recentExpenses}"><td th:text="${item.expenseDate}"></td><td><span class="badge badge-expense" th:text="${item.categoryName}"></span></td><td class="amount expense-text" th:text="|-₩${#numbers.formatDecimal(item.amount,0,'COMMA',0,'POINT')}|"></td></tr><tr th:if="${#lists.isEmpty(recentExpenses)}"><td class="empty">등록된 지출이 없습니다.</td></tr></tbody></table></div></article>
+    </section>
+</div></main></div><script th:src="@{/js/app.js}"></script></body></html>
