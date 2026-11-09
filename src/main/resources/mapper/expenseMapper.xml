@@ -1,63 +1,125 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="com.work.mapper.ExpenseMapper">
+
     <sql id="expenseSearchWhere">
-        E.MEMBER_ID = #{memberId}
-        <if test="criteria.fromDate != null">AND E.EXPENSE_DATE &gt;= #{criteria.fromDate}</if>
-        <if test="criteria.toDate != null">AND E.EXPENSE_DATE &lt;= #{criteria.toDate}</if>
-        <if test="criteria.categoryId != null">AND E.CATEGORY_ID = #{criteria.categoryId}</if>
+        e.member_id = #{memberId}
+        <if test="criteria.fromDate != null">
+            and e.expense_date &gt;= #{criteria.fromDate}
+        </if>
+        <if test="criteria.toDate != null">
+            and e.expense_date &lt;= #{criteria.toDate}
+        </if>
+        <if test="criteria.categoryId != null">
+            and e.category_id = #{criteria.categoryId}
+        </if>
         <if test="criteria.keyword != null and criteria.keyword != ''">
-            AND LOWER(COALESCE(E.MEMO, '')) LIKE CONCAT('%', LOWER(#{criteria.keyword}), '%')
+            and lower(coalesce(e.memo, ''))
+            like concat('%', lower(#{criteria.keyword}), '%')
         </if>
     </sql>
 
     <!-- memberId는 화면 입력이 아니라 로그인 세션에서 설정한다. -->
-    <insert id="insert" useGeneratedKeys="true" keyProperty="id" keyColumn="EXPENSE_ID">
-        INSERT INTO EXPENSES (MEMBER_ID, EXPENSE_DATE, AMOUNT, CATEGORY_ID, MEMO)
-        VALUES (#{memberId}, #{expenseDate}, #{amount}, #{categoryId}, #{memo})
+    <insert id="insert"
+            useGeneratedKeys="true"
+            keyProperty="id"
+            keyColumn="expense_id">
+        insert into expenses (
+        member_id,
+        expense_date,
+        amount,
+        category_id,
+        memo
+        )
+        values (
+        #{memberId},
+        #{expenseDate},
+        #{amount},
+        #{categoryId},
+        #{memo}
+        )
     </insert>
 
-    <!-- 회원 조건 검색과 LIMIT/OFFSET 페이징을 한 번에 처리한다. -->
+    <!-- 회원 조건 검색과 limit/offset 페이징을 처리한다. -->
     <select id="search" resultType="Expense">
-        SELECT E.EXPENSE_ID AS id, E.MEMBER_ID, E.EXPENSE_DATE, E.AMOUNT,
-               E.CATEGORY_ID, C.CATEGORY_NAME, E.MEMO, E.CREATED_AT, E.UPDATED_AT
-        FROM EXPENSES E
-        JOIN TRANSACTION_CATEGORIES C ON C.CATEGORY_ID = E.CATEGORY_ID
-        WHERE <include refid="expenseSearchWhere"/>
-        ORDER BY E.EXPENSE_DATE DESC, E.EXPENSE_ID DESC
-        LIMIT #{criteria.size} OFFSET #{criteria.offset}
+        select
+        e.expense_id as id,
+        e.member_id,
+        e.expense_date,
+        e.amount,
+        e.category_id,
+        c.category_name,
+        e.memo,
+        e.created_at,
+        e.updated_at
+        from expenses e
+        join transaction_categories c
+        on c.category_id = e.category_id
+        where <include refid="expenseSearchWhere"/>
+        order by e.expense_date desc, e.expense_id desc
+        limit #{criteria.size}
+        offset #{criteria.offset}
     </select>
 
-    <!-- 화면 페이징 계산을 위해 동일 조건의 전체 지출 건수를 반환한다. -->
+    <!-- 동일 조건의 전체 지출 건수를 반환한다. -->
     <select id="count" resultType="long">
-        SELECT COUNT(*) FROM EXPENSES E WHERE <include refid="expenseSearchWhere"/>
+        select count(*)
+        from expenses e
+        where <include refid="expenseSearchWhere"/>
     </select>
 
-    <!-- 본인 데이터만 조회하도록 거래 ID와 세션 회원 ID를 함께 검사한다. -->
+    <!-- 거래와 회원을 함께 검사해 본인 데이터만 조회한다. -->
     <select id="findOwnedById" resultType="Expense">
-        SELECT E.EXPENSE_ID AS id, E.MEMBER_ID, E.EXPENSE_DATE, E.AMOUNT,
-               E.CATEGORY_ID, C.CATEGORY_NAME, E.MEMO, E.CREATED_AT, E.UPDATED_AT
-        FROM EXPENSES E JOIN TRANSACTION_CATEGORIES C ON C.CATEGORY_ID = E.CATEGORY_ID
-        WHERE E.EXPENSE_ID = #{expenseId} AND E.MEMBER_ID = #{memberId}
+        select
+        e.expense_id as id,
+        e.member_id,
+        e.expense_date,
+        e.amount,
+        e.category_id,
+        c.category_name,
+        e.memo,
+        e.created_at,
+        e.updated_at
+        from expenses e
+        join transaction_categories c
+        on c.category_id = e.category_id
+        where e.expense_id = #{expenseId}
+        and e.member_id = #{memberId}
     </select>
 
-    <!-- 지출 ID와 회원 ID가 일치하는 본인 행만 수정한다. -->
+    <!-- 본인의 지출만 수정한다. -->
     <update id="update">
-        UPDATE EXPENSES SET EXPENSE_DATE = #{expenseDate}, AMOUNT = #{amount},
-            CATEGORY_ID = #{categoryId}, MEMO = #{memo}, UPDATED_AT = CURRENT_TIMESTAMP
-        WHERE EXPENSE_ID = #{id} AND MEMBER_ID = #{memberId}
+        update expenses
+        set expense_date = #{expenseDate},
+        amount = #{amount},
+        category_id = #{categoryId},
+        memo = #{memo},
+        updated_at = current_timestamp
+        where expense_id = #{id}
+        and member_id = #{memberId}
     </update>
 
-    <!-- 지출 ID와 회원 ID가 일치하는 본인 행만 삭제한다. -->
+    <!-- 본인의 지출만 삭제한다. -->
     <delete id="delete">
-        DELETE FROM EXPENSES WHERE EXPENSE_ID = #{expenseId} AND MEMBER_ID = #{memberId}
+        delete from expenses
+        where expense_id = #{expenseId}
+        and member_id = #{memberId}
     </delete>
 
-    <!-- 대시보드용 최신 지출을 로그인 회원 범위에서 제한 건수만 조회한다. -->
+    <!-- 로그인 회원의 최신 지출을 제한 건수만 조회한다. -->
     <select id="findRecent" resultType="Expense">
-        SELECT E.EXPENSE_ID AS id, E.EXPENSE_DATE, E.AMOUNT, C.CATEGORY_NAME, E.MEMO
-        FROM EXPENSES E JOIN TRANSACTION_CATEGORIES C ON C.CATEGORY_ID = E.CATEGORY_ID
-        WHERE E.MEMBER_ID = #{memberId}
-        ORDER BY E.EXPENSE_DATE DESC, E.EXPENSE_ID DESC LIMIT #{limit}
+        select
+        e.expense_id as id,
+        e.expense_date,
+        e.amount,
+        c.category_name,
+        e.memo
+        from expenses e
+        join transaction_categories c
+        on c.category_id = e.category_id
+        where e.member_id = #{memberId}
+        order by e.expense_date desc, e.expense_id desc
+        limit #{limit}
     </select>
+
 </mapper>

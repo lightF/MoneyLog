@@ -2,7 +2,7 @@
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="com.work.mapper.MemberMapper">
     <!-- 검증과 BCrypt 암호화가 끝난 회원을 등록하고 생성 PK를 반환한다. -->
-    <insert id="insert" useGeneratedKeys="true" keyProperty="id" keyColumn="MEMBER_ID">
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id" keyColumn="member_id">
         INSERT INTO MEMBERS (LOGIN_ID, PASSWORD_HASH, MEMBER_NAME, EMAIL)
         VALUES (#{loginId}, #{passwordHash}, #{name}, #{email})
     </insert>

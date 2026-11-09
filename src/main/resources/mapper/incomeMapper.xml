@@ -1,63 +1,125 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="com.work.mapper.IncomeMapper">
+
     <sql id="incomeSearchWhere">
-        I.MEMBER_ID = #{memberId}
-        <if test="criteria.fromDate != null">AND I.INCOME_DATE &gt;= #{criteria.fromDate}</if>
-        <if test="criteria.toDate != null">AND I.INCOME_DATE &lt;= #{criteria.toDate}</if>
-        <if test="criteria.categoryId != null">AND I.CATEGORY_ID = #{criteria.categoryId}</if>
+        i.member_id = #{memberId}
+        <if test="criteria.fromDate != null">
+            and i.income_date &gt;= #{criteria.fromDate}
+        </if>
+        <if test="criteria.toDate != null">
+            and i.income_date &lt;= #{criteria.toDate}
+        </if>
+        <if test="criteria.categoryId != null">
+            and i.category_id = #{criteria.categoryId}
+        </if>
         <if test="criteria.keyword != null and criteria.keyword != ''">
-            AND LOWER(COALESCE(I.MEMO, '')) LIKE CONCAT('%', LOWER(#{criteria.keyword}), '%')
+            and lower(coalesce(i.memo, ''))
+            like concat('%', lower(#{criteria.keyword}), '%')
         </if>
     </sql>
 
     <!-- memberId는 화면 입력이 아니라 로그인 세션에서 설정한다. -->
-    <insert id="insert" useGeneratedKeys="true" keyProperty="id" keyColumn="INCOME_ID">
-        INSERT INTO INCOMES (MEMBER_ID, INCOME_DATE, AMOUNT, CATEGORY_ID, MEMO)
-        VALUES (#{memberId}, #{incomeDate}, #{amount}, #{categoryId}, #{memo})
+    <insert id="insert"
+            useGeneratedKeys="true"
+            keyProperty="id"
+            keyColumn="income_id">
+        insert into incomes (
+        member_id,
+        income_date,
+        amount,
+        category_id,
+        memo
+        )
+        values (
+        #{memberId},
+        #{incomeDate},
+        #{amount},
+        #{categoryId},
+        #{memo}
+        )
     </insert>
 
-    <!-- 조건 검색과 LIMIT/OFFSET 페이징을 한 번에 처리한다. -->
+    <!-- 조건 검색과 limit/offset 페이징을 한 번에 처리한다. -->
     <select id="search" resultType="Income">
-        SELECT I.INCOME_ID AS id, I.MEMBER_ID, I.INCOME_DATE, I.AMOUNT,
-               I.CATEGORY_ID, C.CATEGORY_NAME, I.MEMO, I.CREATED_AT, I.UPDATED_AT
-        FROM INCOMES I
-        JOIN TRANSACTION_CATEGORIES C ON C.CATEGORY_ID = I.CATEGORY_ID
-        WHERE <include refid="incomeSearchWhere"/>
-        ORDER BY I.INCOME_DATE DESC, I.INCOME_ID DESC
-        LIMIT #{criteria.size} OFFSET #{criteria.offset}
+        select
+        i.income_id as id,
+        i.member_id,
+        i.income_date,
+        i.amount,
+        i.category_id,
+        c.category_name,
+        i.memo,
+        i.created_at,
+        i.updated_at
+        from incomes i
+        join transaction_categories c
+        on c.category_id = i.category_id
+        where <include refid="incomeSearchWhere"/>
+        order by i.income_date desc, i.income_id desc
+        limit #{criteria.size}
+        offset #{criteria.offset}
     </select>
 
     <!-- 화면 페이징 계산을 위해 동일 조건의 전체 수입 건수를 반환한다. -->
     <select id="count" resultType="long">
-        SELECT COUNT(*) FROM INCOMES I WHERE <include refid="incomeSearchWhere"/>
+        select count(*)
+        from incomes i
+        where <include refid="incomeSearchWhere"/>
     </select>
 
-    <!-- ID와 MEMBER_ID를 함께 검사해 다른 회원의 수입 접근을 차단한다. -->
+    <!-- id와 member_id를 함께 검사해 다른 회원의 수입 접근을 차단한다. -->
     <select id="findOwnedById" resultType="Income">
-        SELECT I.INCOME_ID AS id, I.MEMBER_ID, I.INCOME_DATE, I.AMOUNT,
-               I.CATEGORY_ID, C.CATEGORY_NAME, I.MEMO, I.CREATED_AT, I.UPDATED_AT
-        FROM INCOMES I JOIN TRANSACTION_CATEGORIES C ON C.CATEGORY_ID = I.CATEGORY_ID
-        WHERE I.INCOME_ID = #{incomeId} AND I.MEMBER_ID = #{memberId}
+        select
+        i.income_id as id,
+        i.member_id,
+        i.income_date,
+        i.amount,
+        i.category_id,
+        c.category_name,
+        i.memo,
+        i.created_at,
+        i.updated_at
+        from incomes i
+        join transaction_categories c
+        on c.category_id = i.category_id
+        where i.income_id = #{incomeId}
+        and i.member_id = #{memberId}
     </select>
 
-    <!-- 수입 ID와 회원 ID가 일치하는 본인 행만 수정한다. -->
+    <!-- 수입 id와 회원 id가 일치하는 본인 행만 수정한다. -->
     <update id="update">
-        UPDATE INCOMES SET INCOME_DATE = #{incomeDate}, AMOUNT = #{amount},
-            CATEGORY_ID = #{categoryId}, MEMO = #{memo}, UPDATED_AT = CURRENT_TIMESTAMP
-        WHERE INCOME_ID = #{id} AND MEMBER_ID = #{memberId}
+        update incomes
+        set income_date = #{incomeDate},
+        amount = #{amount},
+        category_id = #{categoryId},
+        memo = #{memo},
+        updated_at = current_timestamp
+        where income_id = #{id}
+        and member_id = #{memberId}
     </update>
 
-    <!-- 수입 ID와 회원 ID가 일치하는 본인 행만 삭제한다. -->
+    <!-- 수입 id와 회원 id가 일치하는 본인 행만 삭제한다. -->
     <delete id="delete">
-        DELETE FROM INCOMES WHERE INCOME_ID = #{incomeId} AND MEMBER_ID = #{memberId}
+        delete from incomes
+        where income_id = #{incomeId}
+        and member_id = #{memberId}
     </delete>
 
     <!-- 대시보드용 최신 수입을 로그인 회원 범위에서 제한 건수만 조회한다. -->
     <select id="findRecent" resultType="Income">
-        SELECT I.INCOME_ID AS id, I.INCOME_DATE, I.AMOUNT, C.CATEGORY_NAME, I.MEMO
-        FROM INCOMES I JOIN TRANSACTION_CATEGORIES C ON C.CATEGORY_ID = I.CATEGORY_ID
-        WHERE I.MEMBER_ID = #{memberId}
-        ORDER BY I.INCOME_DATE DESC, I.INCOME_ID DESC LIMIT #{limit}
+        select
+        i.income_id as id,
+        i.income_date,
+        i.amount,
+        c.category_name,
+        i.memo
+        from incomes i
+        join transaction_categories c
+        on c.category_id = i.category_id
+        where i.member_id = #{memberId}
+        order by i.income_date desc, i.income_id desc
+        limit #{limit}
     </select>
+
 </mapper>

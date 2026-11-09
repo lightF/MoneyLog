@@ -1,22 +1,45 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="com.work.mapper.BudgetMapper">
-    <!-- 회원 ID와 월의 1일을 조건으로 본인 예산만 조회한다. -->
+
+    <!-- 회원과 월의 1일을 조건으로 본인 예산만 조회한다. -->
     <select id="findByMonth" resultType="MonthlyBudget">
-        SELECT BUDGET_ID AS id, MEMBER_ID, BUDGET_MONTH, AMOUNT, CREATED_AT, UPDATED_AT
-        FROM MONTHLY_BUDGETS
-        WHERE MEMBER_ID = #{memberId} AND BUDGET_MONTH = #{budgetMonth}
+        select
+        budget_id as id,
+        member_id,
+        budget_month,
+        amount,
+        created_at,
+        updated_at
+        from monthly_budgets
+        where member_id = #{memberId}
+        and budget_month = #{budgetMonth}
     </select>
 
     <!-- 검증이 끝난 양수 예산을 회원·월 기준으로 등록한다. -->
-    <insert id="insert" useGeneratedKeys="true" keyProperty="id" keyColumn="BUDGET_ID">
-        INSERT INTO MONTHLY_BUDGETS (MEMBER_ID, BUDGET_MONTH, AMOUNT)
-        VALUES (#{memberId}, #{budgetMonth}, #{amount})
+    <insert id="insert"
+            useGeneratedKeys="true"
+            keyProperty="id"
+            keyColumn="budget_id">
+        insert into monthly_budgets (
+        member_id,
+        budget_month,
+        amount
+        )
+        values (
+        #{memberId},
+        #{budgetMonth},
+        #{amount}
+        )
     </insert>
 
-    <!-- 같은 회원/월의 예산만 수정한다. -->
+    <!-- 같은 회원의 예산만 수정한다. -->
     <update id="update">
-        UPDATE MONTHLY_BUDGETS SET AMOUNT = #{amount}, UPDATED_AT = CURRENT_TIMESTAMP
-        WHERE BUDGET_ID = #{id} AND MEMBER_ID = #{memberId}
+        update monthly_budgets
+        set amount = #{amount},
+        updated_at = current_timestamp
+        where budget_id = #{id}
+        and member_id = #{memberId}
     </update>
+
 </mapper>

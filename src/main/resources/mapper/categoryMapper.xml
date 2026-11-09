@@ -1,76 +1,132 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="com.work.mapper.CategoryMapper">
+
     <!-- 회원가입 시 급여/식비 등 기본 카테고리를 일괄 등록한다. -->
     <insert id="insertDefaults">
-        INSERT INTO TRANSACTION_CATEGORIES (MEMBER_ID, CATEGORY_TYPE, CATEGORY_NAME)
-        VALUES
+        insert into transaction_categories (
+        member_id,
+        category_type,
+        category_name
+        )
+        values
         <foreach collection="names" item="name" separator=",">
             (#{memberId}, #{type}, #{name})
         </foreach>
     </insert>
 
-    <!-- 로그인 회원 ID와 수입/지출 유형을 포함해 새 카테고리를 등록한다. -->
-    <insert id="insert" useGeneratedKeys="true" keyProperty="id" keyColumn="CATEGORY_ID">
-        INSERT INTO TRANSACTION_CATEGORIES (MEMBER_ID, CATEGORY_TYPE, CATEGORY_NAME)
-        VALUES (#{memberId}, #{type}, #{name})
+    <!-- 로그인 회원과 수입/지출 유형을 포함해 새 카테고리를 등록한다. -->
+    <insert id="insert"
+            useGeneratedKeys="true"
+            keyProperty="id"
+            keyColumn="category_id">
+        insert into transaction_categories (
+        member_id,
+        category_type,
+        category_name
+        )
+        values (
+        #{memberId},
+        #{type},
+        #{name}
+        )
     </insert>
 
     <!-- 로그인 회원에게 속한 활성 카테고리만 반환한다. -->
     <select id="findByMemberAndType" resultType="Category">
-        SELECT CATEGORY_ID AS id, MEMBER_ID, CATEGORY_TYPE AS type,
-               CATEGORY_NAME AS name, ACTIVE, CREATED_AT
-        FROM TRANSACTION_CATEGORIES
-        WHERE MEMBER_ID = #{memberId} AND CATEGORY_TYPE = #{type} AND ACTIVE = TRUE
-        ORDER BY CATEGORY_NAME
+        select
+        category_id as id,
+        member_id,
+        category_type as type,
+        category_name as name,
+        active,
+        created_at
+        from transaction_categories
+        where member_id = #{memberId}
+        and category_type = #{type}
+        and active = true
+        order by category_name
     </select>
 
-    <!-- 거래 저장 전 카테고리 소유자·유형·활성 상태를 함께 검증한다. -->
+    <!-- 거래 저장 전 카테고리 소유자·유형·활성 상태를 검증한다. -->
     <select id="countOwnedCategory" resultType="int">
-        SELECT COUNT(*) FROM TRANSACTION_CATEGORIES
-        WHERE CATEGORY_ID = #{categoryId} AND MEMBER_ID = #{memberId}
-          AND CATEGORY_TYPE = #{type} AND ACTIVE = TRUE
+        select count(*)
+        from transaction_categories
+        where category_id = #{categoryId}
+        and member_id = #{memberId}
+        and category_type = #{type}
+        and active = true
     </select>
 
     <!-- 같은 회원과 유형 안에서 대소문자를 무시한 이름 중복을 검사한다. -->
     <select id="countDuplicateName" resultType="int">
-        SELECT COUNT(*) FROM TRANSACTION_CATEGORIES
-        WHERE MEMBER_ID = #{memberId} AND CATEGORY_TYPE = #{type}
-          AND LOWER(CATEGORY_NAME) = LOWER(#{name}) AND ACTIVE = TRUE
+        select count(*)
+        from transaction_categories
+        where member_id = #{memberId}
+        and category_type = #{type}
+        and lower(category_name) = lower(#{name})
+        and active = true
     </select>
 
     <!-- 수정 대상 자신은 제외하고 같은 유형의 중복 이름을 검사한다. -->
     <select id="countDuplicateNameExceptId" resultType="int">
-        SELECT COUNT(*) FROM TRANSACTION_CATEGORIES
-        WHERE MEMBER_ID = #{memberId} AND CATEGORY_TYPE = #{type}
-          AND CATEGORY_ID &lt;&gt; #{categoryId}
-          AND LOWER(CATEGORY_NAME) = LOWER(#{name}) AND ACTIVE = TRUE
+        select count(*)
+        from transaction_categories
+        where member_id = #{memberId}
+        and category_type = #{type}
+        and category_id &lt;&gt; #{categoryId}
+        and lower(category_name) = lower(#{name})
+        and active = true
     </select>
 
-    <!-- CATEGORY_ID와 MEMBER_ID를 함께 검사해 다른 회원의 카테고리 접근을 차단한다. -->
+    <!-- 카테고리와 회원을 함께 검사해 본인 데이터만 조회한다. -->
     <select id="findOwnedById" resultType="Category">
-        SELECT CATEGORY_ID AS id, MEMBER_ID, CATEGORY_TYPE AS type,
-               CATEGORY_NAME AS name, ACTIVE, CREATED_AT
-        FROM TRANSACTION_CATEGORIES
-        WHERE CATEGORY_ID = #{categoryId} AND MEMBER_ID = #{memberId} AND ACTIVE = TRUE
+        select
+        category_id as id,
+        member_id,
+        category_type as type,
+        category_name as name,
+        active,
+        created_at
+        from transaction_categories
+        where category_id = #{categoryId}
+        and member_id = #{memberId}
+        and active = true
     </select>
 
     <!-- 유형은 변경하지 않고 표시 이름만 수정한다. -->
     <update id="updateName">
-        UPDATE TRANSACTION_CATEGORIES SET CATEGORY_NAME = #{name}
-        WHERE CATEGORY_ID = #{categoryId} AND MEMBER_ID = #{memberId} AND ACTIVE = TRUE
+        update transaction_categories
+        set category_name = #{name}
+        where category_id = #{categoryId}
+        and member_id = #{memberId}
+        and active = true
     </update>
 
-    <!-- 사용 중인 카테고리는 삭제하지 않기 위해 두 거래 테이블을 함께 확인한다. -->
+    <!-- 사용 중인 카테고리인지 두 거래 테이블에서 확인한다. -->
     <select id="countUsage" resultType="int">
-        SELECT
-          (SELECT COUNT(*) FROM INCOMES WHERE CATEGORY_ID = #{categoryId} AND MEMBER_ID = #{memberId})
-        + (SELECT COUNT(*) FROM EXPENSES WHERE CATEGORY_ID = #{categoryId} AND MEMBER_ID = #{memberId})
+        select
+        (
+        select count(*)
+        from incomes
+        where category_id = #{categoryId}
+        and member_id = #{memberId}
+        )
+        +
+        (
+        select count(*)
+        from expenses
+        where category_id = #{categoryId}
+        and member_id = #{memberId}
+        )
     </select>
 
-    <!-- 카테고리 ID와 회원 ID가 일치하는 본인 카테고리만 비활성화한다. -->
+    <!-- 본인 카테고리만 비활성화한다. -->
     <update id="deactivate">
-        UPDATE TRANSACTION_CATEGORIES SET ACTIVE = FALSE
-        WHERE CATEGORY_ID = #{categoryId} AND MEMBER_ID = #{memberId}
+        update transaction_categories
+        set active = false
+        where category_id = #{categoryId}
+        and member_id = #{memberId}
     </update>
+
 </mapper>
